@@ -50,7 +50,8 @@ class SplashScreen extends GetView<SplashViewModel> {
           // Professional bottom section
           Visibility(
             visible: false,
-              child: _buildBottomInfo(controller.bottomInfoAnimationValue.value)),
+            child: _buildBottomInfo(controller.bottomInfoAnimationValue.value),
+          ),
         ],
       )),
     );
@@ -81,13 +82,13 @@ class SplashScreen extends GetView<SplashViewModel> {
       duration: const Duration(milliseconds: 1200),
       curve: Curves.easeOutCubic,
       transform: Matrix4.identity()
-        ..scale(0.7 + (animationValue * 0.3)) // More dramatic scale
-        ..translate(0.0, (1 - animationValue) * 20), // Enhanced float-up
+        ..scale(0.7 + (animationValue * 0.3))
+        ..translate(0.0, (1 - animationValue) * 20),
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 1000),
         opacity: animationValue,
         child: Container(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
@@ -119,12 +120,14 @@ class SplashScreen extends GetView<SplashViewModel> {
           ),
           child: Hero(
             tag: 'appLogo',
-            child: Image.asset(
-              Assets.appLogo,
-              width: 110,
-              height: 110,
-              color: Colors.white,
-              filterQuality: FilterQuality.high,
+            child: ClipOval(
+              child: Image.asset(
+                Assets.appLogo,
+                width: 120,
+                height: 120,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.high,
+              ),
             ),
           ),
         ),
@@ -188,7 +191,6 @@ class SplashScreen extends GetView<SplashViewModel> {
       opacity: animationValue,
       child: Column(
         children: [
-          // Clear spinning loader
           Container(
             width: 32,
             height: 32,
@@ -196,12 +198,9 @@ class SplashScreen extends GetView<SplashViewModel> {
               strokeWidth: 2.5,
               valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
               backgroundColor: Colors.white.withOpacity(0.2),
-              // Remove the value property to make it spin indefinitely
             ),
           ),
-
           const SizedBox(height: 20),
-
           AnimatedOpacity(
             duration: const Duration(milliseconds: 300),
             opacity: animationValue,
@@ -219,6 +218,7 @@ class SplashScreen extends GetView<SplashViewModel> {
       ),
     );
   }
+
   Widget _buildBottomInfo(double animationValue) {
     return Positioned(
       bottom: 48,
@@ -229,7 +229,6 @@ class SplashScreen extends GetView<SplashViewModel> {
         opacity: animationValue,
         child: Column(
           children: [
-            // Modern divider
             Container(
               width: 100,
               height: 2,
@@ -245,8 +244,6 @@ class SplashScreen extends GetView<SplashViewModel> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-
-            // Company info with modern typography
             Text(
               'from'.tr,
               style: GoogleFonts.figtree(
@@ -267,7 +264,6 @@ class SplashScreen extends GetView<SplashViewModel> {
               ),
             ),
             const SizedBox(height: 16),
-            // Version with modern style
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -307,7 +303,6 @@ class _ModernBackgroundPainter extends CustomPainter {
         ],
       ).createShader(Rect.fromLTRB(0, 0, size.width, size.height));
 
-    // Modern geometric elements
     final paint = Paint()
       ..color = Colors.white.withOpacity(0.04)
       ..style = PaintingStyle.fill;
@@ -316,7 +311,6 @@ class _ModernBackgroundPainter extends CustomPainter {
       ..color = Colors.black.withOpacity(0.08)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 25);
 
-    // Modern geometric shapes - more dynamic
     final circle1 = Path()
       ..addOval(Rect.fromCircle(
         center: Offset(size.width * 0.8, size.height * 0.12),
@@ -329,24 +323,17 @@ class _ModernBackgroundPainter extends CustomPainter {
         radius: size.width * 0.1,
       ));
 
-    // Draw background gradient
     canvas.drawRect(Rect.fromLTRB(0, 0, size.width, size.height), gradientPaint);
-
-    // Draw subtle shadows
     canvas.drawPath(circle1, shadowPaint);
     canvas.drawPath(circle2, shadowPaint);
-
-    // Draw geometric shapes
     canvas.drawPath(circle1, paint);
     canvas.drawPath(circle2, paint);
 
-    // Add modern line patterns
     final linePaint = Paint()
       ..color = Colors.white.withOpacity(0.03)
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
-    // Diagonal lines for modern feel
     for (int i = 0; i < 8; i++) {
       final offset = i * 40.0;
       canvas.drawLine(
@@ -356,7 +343,6 @@ class _ModernBackgroundPainter extends CustomPainter {
       );
     }
 
-    // Subtle grid pattern
     final gridPaint = Paint()
       ..color = Colors.white.withOpacity(0.02)
       ..strokeWidth = 0.5;
