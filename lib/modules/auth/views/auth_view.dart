@@ -1,4 +1,4 @@
-import 'package:elbabor/app/constants/assets.dart';
+zimport 'package:elbabor/app/constants/assets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../app/themes/app_colors.dart';
@@ -74,7 +74,6 @@ class AuthView extends GetView<AuthViewModel> {
               Assets.appLogo,
               height: 80,
               width: 80,
-              color: AppColors.primary,
               filterQuality: FilterQuality.high,
             ),
           ),
