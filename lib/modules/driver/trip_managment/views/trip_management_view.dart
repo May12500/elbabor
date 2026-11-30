@@ -36,7 +36,7 @@ class TripManagementView extends GetView<TripManagementViewModel> {
           style: AppTextStyles.heading.copyWith(
             fontSize: 20,
             fontWeight: FontWeight.w600,
-            color: AppColors.textWhite
+            color: AppColors.textWhite,
           ),
         ),
         centerTitle: true,
@@ -48,18 +48,40 @@ class TripManagementView extends GetView<TripManagementViewModel> {
         ),
         actions: [
           Container(
-            margin: const EdgeInsets.only(right: 8), // Move slightly left
+            margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: IconButton(
-              icon: const Icon(Icons.refresh_outlined, color: Colors.white,size: 22,),
-              onPressed: () => controller.refreshTrips(),
+            child: Obx(() => IconButton(
+              icon: controller.isLoading.value
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.refresh_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+              onPressed: controller.isLoading.value
+                  ? null
+                  : () async {
+                      await controller.refreshTrips();
+                      Get.snackbar(
+                        'my_trips'.tr,
+                        'Liste actualisée',
+                        snackPosition: SnackPosition.BOTTOM,
+                        duration: const Duration(seconds: 2),
+                      );
+                    },
               tooltip: 'refresh'.tr,
-            ),
+            )),
           ),
-
         ],
       ),
       body: DefaultTabController(
@@ -69,11 +91,11 @@ class TripManagementView extends GetView<TripManagementViewModel> {
             // Stats Overview
             _buildStatsOverview(),
             const SizedBox(height: 16),
-      
+
             // Tab Bar
             _buildTabBar(),
             const SizedBox(height: 8),
-      
+
             // Tab Content
             Expanded(
               child: _buildTabContent(),
@@ -87,7 +109,7 @@ class TripManagementView extends GetView<TripManagementViewModel> {
   Widget _buildStatsOverview() {
     return Container(
       margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -100,22 +122,28 @@ class TripManagementView extends GetView<TripManagementViewModel> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Obx(() => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildStatItem(
-            count: controller.activeTrips.length,
-            label: "active_trips".tr,
-            color: AppColors.success,
+          Expanded(
+            child: _buildStatItem(
+              count: controller.activeTrips.length,
+              label: "active_trips".tr,
+              color: AppColors.success,
+            ),
           ),
-          _buildStatItem(
-            count: controller.pastTrips.length,
-            label: "past_trips".tr,
-            color: AppColors.info,
+          Expanded(
+            child: _buildStatItem(
+              count: controller.pastTrips.length,
+              label: "past_trips".tr,
+              color: AppColors.info,
+            ),
           ),
-          _buildStatItem(
-            count: controller.activeTrips.length + controller.pastTrips.length,
-            label: "total_trips".tr,
-            color: AppColors.primary,
+          Expanded(
+            child: _buildStatItem(
+              count: controller.activeTrips.length + controller.pastTrips.length,
+              label: "total_trips".tr,
+              color: AppColors.primary,
+            ),
           ),
         ],
       )),
@@ -127,33 +155,39 @@ class TripManagementView extends GetView<TripManagementViewModel> {
     required String label,
     required Color color,
   }) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            count.toString(),
-            style: AppTextStyles.heading.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: color,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              count.toString(),
+              style: AppTextStyles.heading.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: AppTextStyles.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w500,
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          textAlign: TextAlign.center,
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -177,9 +211,14 @@ class TripManagementView extends GetView<TripManagementViewModel> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.directions_car, size: 18),
+                const Icon(Icons.directions_car, size: 18),
                 const SizedBox(width: 6),
-                Text("active_trips".tr),
+                Flexible(
+                  child: Text(
+                    "active_trips".tr,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           ),
@@ -187,9 +226,14 @@ class TripManagementView extends GetView<TripManagementViewModel> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.history, size: 18),
+                const Icon(Icons.history, size: 18),
                 const SizedBox(width: 6),
-                Text("past_trips".tr),
+                Flexible(
+                  child: Text(
+                    "past_trips".tr,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           ),
@@ -204,7 +248,7 @@ class TripManagementView extends GetView<TripManagementViewModel> {
         unselectedLabelColor: AppColors.textSecondary,
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorPadding: const EdgeInsets.all(4),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
     );
   }
@@ -245,7 +289,6 @@ class TripManagementView extends GetView<TripManagementViewModel> {
 
     // Check if trip is expired
     final isExpired = controller.isTripExpired(trip);
-    final displayStatus = isExpired ? 'expired' : trip.status;
 
     return Container(
       decoration: BoxDecoration(
@@ -320,6 +363,8 @@ class TripManagementView extends GetView<TripManagementViewModel> {
                       ),
                     ),
 
+                    const SizedBox(width: 8),
+
                     // Status Badge
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -340,19 +385,19 @@ class TripManagementView extends GetView<TripManagementViewModel> {
 
                 const SizedBox(height: 12),
 
-                // Trip Details Row
-                Row(
+                // Trip Details Chips
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     _buildDetailChip(
                       icon: Icons.event_seat_outlined,
                       text: "${trip.seatsAvailable} ${'seats'.tr}",
                     ),
-                    const SizedBox(width: 8),
                     _buildDetailChip(
                       icon: Icons.money,
                       text: CurrencyService.instance.formatPrice(trip.pricePerPassenger),
                     ),
-                    const SizedBox(width: 8),
                     _buildDetailChip(
                       icon: Icons.payment_outlined,
                       text: trip.paymentMethodsDisplay,
@@ -385,14 +430,14 @@ class TripManagementView extends GetView<TripManagementViewModel> {
                       ),
                     if (isActive && trip.status == 'draft')
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildActionButton(
-                          icon: Icons.delete_outline,
-                          text: "delete".tr,
-                          color: AppColors.error,
-                          onTap: () => _showDeleteDialog(trip),
-                        ),
+                    Expanded(
+                      child: _buildActionButton(
+                        icon: Icons.delete_outline,
+                        text: "delete".tr,
+                        color: AppColors.error,
+                        onTap: () => _showDeleteDialog(trip),
                       ),
+                    ),
                   ],
                 ),
               ],
@@ -443,7 +488,7 @@ class TripManagementView extends GetView<TripManagementViewModel> {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -453,11 +498,16 @@ class TripManagementView extends GetView<TripManagementViewModel> {
                 color: color,
               ),
               const SizedBox(width: 4),
-              Text(
-                text,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  text,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -554,7 +604,6 @@ class TripManagementView extends GetView<TripManagementViewModel> {
   }
 
   void _editTrip(TripModel trip) {
-    // Navigate to edit trip screen
     Get.snackbar(
       "coming_soon".tr,
       "edit_feature_coming_soon".tr,
