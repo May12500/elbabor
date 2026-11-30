@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
 import '../../../../data/models/driver_model.dart';
 import '../../../app/themes/app_colors.dart';
 
@@ -15,58 +17,70 @@ class EditDriverProfileViewModel extends GetxController {
 
   late TextEditingController nameCtrl;
   late TextEditingController phoneCtrl;
-  late TextEditingController vehiclePlateCtrl; // NEW: Vehicle plate
-  late TextEditingController passportCtrl;      // NEW: Passport number
+  late TextEditingController vehiclePlateCtrl;
+  late TextEditingController passportCtrl;
   late TextEditingController licenseCtrl;
   late TextEditingController vehicleTypeCtrl;
 
   late DriverModel _originalDriver;
+  bool _isInitialized = false;
+
   final ImagePicker _imagePicker = ImagePicker();
   final FirebaseStorage _storage = FirebaseStorage.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  String get _driverUid {
+    if (_originalDriver.uid.isNotEmpty) return _originalDriver.uid;
+    return _auth.currentUser?.uid ?? '';
+  }
 
   void initDriver(DriverModel driver) {
+    if (_isInitialized) return;
+    _isInitialized = true;
     _originalDriver = driver;
 
     nameCtrl = TextEditingController(text: driver.name);
     phoneCtrl = TextEditingController(text: driver.phoneNumber ?? '');
-    vehiclePlateCtrl = TextEditingController(text: driver.vehiclePlate ?? ''); // NEW
-    passportCtrl = TextEditingController(text: driver.passportNumber ?? '');   // NEW
+    vehiclePlateCtrl = TextEditingController(text: driver.vehiclePlate ?? '');
+    passportCtrl = TextEditingController(text: driver.passportNumber ?? '');
     licenseCtrl = TextEditingController(text: driver.licenseNumber ?? '');
     vehicleTypeCtrl = TextEditingController(text: driver.vehicleType ?? '');
     photoUrl.value = driver.photoUrl;
 
-    // Add listeners to track changes
     nameCtrl.addListener(checkChanges);
     phoneCtrl.addListener(checkChanges);
-    vehiclePlateCtrl.addListener(checkChanges); // NEW
-    passportCtrl.addListener(checkChanges);     // NEW
+    vehiclePlateCtrl.addListener(checkChanges);
+    passportCtrl.addListener(checkChanges);
     licenseCtrl.addListener(checkChanges);
     vehicleTypeCtrl.addListener(checkChanges);
   }
 
   @override
   void onClose() {
-    nameCtrl.dispose();
-    phoneCtrl.dispose();
-    vehiclePlateCtrl.dispose(); // NEW
-    passportCtrl.dispose();     // NEW
-    licenseCtrl.dispose();
-    vehicleTypeCtrl.dispose();
+    if (_isInitialized) {
+      nameCtrl.dispose();
+      phoneCtrl.dispose();
+      vehiclePlateCtrl.dispose();
+      passportCtrl.dispose();
+      licenseCtrl.dispose();
+      vehicleTypeCtrl.dispose();
+    }
     super.onClose();
   }
 
   void checkChanges() {
     final currentData = _getCurrentData();
-    hasChanges.value = currentData != _getOriginalData() || selectedImage.value != null;
+    hasChanges.value =
+        !mapEquals(currentData, _getOriginalData()) || selectedImage.value != null;
   }
 
   Map<String, dynamic> _getCurrentData() {
     return {
       'name': nameCtrl.text.trim(),
       'phoneNumber': phoneCtrl.text.trim(),
-      'vehiclePlate': vehiclePlateCtrl.text.trim(), // NEW
-      'passportNumber': passportCtrl.text.trim(),   // NEW
+      'vehiclePlate': vehiclePlateCtrl.text.trim(),
+      'passportNumber': passportCtrl.text.trim(),
       'licenseNumber': licenseCtrl.text.trim(),
       'vehicleType': vehicleTypeCtrl.text.trim(),
     };
@@ -76,8 +90,8 @@ class EditDriverProfileViewModel extends GetxController {
     return {
       'name': _originalDriver.name,
       'phoneNumber': _originalDriver.phoneNumber ?? '',
-      'vehiclePlate': _originalDriver.vehiclePlate ?? '', // NEW
-      'passportNumber': _originalDriver.passportNumber ?? '', // NEW
+      'vehiclePlate': _originalDriver.vehiclePlate ?? '',
+      'passportNumber': _originalDriver.passportNumber ?? '',
       'licenseNumber': _originalDriver.licenseNumber ?? '',
       'vehicleType': _originalDriver.vehicleType ?? '',
     };
@@ -120,7 +134,7 @@ class EditDriverProfileViewModel extends GetxController {
 
   String? validatePhone(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return null; // Phone is optional
+      return null;
     }
     final cleaned = value.replaceAll(RegExp(r'[^\d+]'), '');
     if (cleaned.length < 10) {
@@ -129,10 +143,9 @@ class EditDriverProfileViewModel extends GetxController {
     return null;
   }
 
-  // NEW: Vehicle plate validation
   String? validateVehiclePlate(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return null; // Optional field
+      return null;
     }
     if (value.trim().length < 4) {
       return "vehicle_plate_too_short".tr;
@@ -140,10 +153,9 @@ class EditDriverProfileViewModel extends GetxController {
     return null;
   }
 
-  // NEW: Passport validation
   String? validatePassport(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return null; // Optional field
+      return null;
     }
     if (value.trim().length < 6) {
       return "passport_too_short".tr;
@@ -153,7 +165,7 @@ class EditDriverProfileViewModel extends GetxController {
 
   String? validateLicense(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return null; // License is optional
+      return null;
     }
     if (value.trim().length < 5) {
       return "license_too_short".tr;
@@ -166,6 +178,19 @@ class EditDriverProfileViewModel extends GetxController {
       Get.back();
       return;
     }
+
+    final uid = _driverUid;
+    if (uid.isEmpty) {
+      Get.snackbar(
+        "error".tr,
+        "Utilisateur non identifié",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.error.withOpacity(0.9),
+        colorText: Colors.white,
+      );
+      return;
+    }
+
     isSaving.value = true;
 
     try {
@@ -173,28 +198,53 @@ class EditDriverProfileViewModel extends GetxController {
 
       // Upload new image if selected
       if (selectedImage.value != null) {
-        imageUrl = await _uploadImage(selectedImage.value!);
+        final uploadedUrl = await _uploadImage(selectedImage.value!, uid);
+        if (uploadedUrl == null) {
+          // Stop here if upload failed so we don't overwrite with null
+          return;
+        }
+        imageUrl = uploadedUrl;
       }
 
       // Create updated driver model
       final updatedDriver = _originalDriver.copyWith(
         name: nameCtrl.text.trim(),
         phoneNumber: phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
-        vehiclePlate: vehiclePlateCtrl.text.trim().isEmpty ? null : vehiclePlateCtrl.text.trim().toUpperCase(), // NEW
-        passportNumber: passportCtrl.text.trim().isEmpty ? null : passportCtrl.text.trim().toUpperCase(),       // NEW
+        vehiclePlate: vehiclePlateCtrl.text.trim().isEmpty
+            ? null
+            : vehiclePlateCtrl.text.trim().toUpperCase(),
+        passportNumber: passportCtrl.text.trim().isEmpty
+            ? null
+            : passportCtrl.text.trim().toUpperCase(),
         licenseNumber: licenseCtrl.text.trim().isEmpty ? null : licenseCtrl.text.trim(),
         vehicleType: vehicleTypeCtrl.text.trim().isEmpty ? null : vehicleTypeCtrl.text.trim(),
         photoUrl: imageUrl,
       );
-      print('save profile: ${updatedDriver.toMap()}');
 
-      // Update in Firestore
+      final dataToSave = Map<String, dynamic>.from(updatedDriver.toMap());
+      dataToSave['uid'] = uid;
+      if (imageUrl != null && imageUrl.isNotEmpty) {
+        dataToSave['photoUrl'] = imageUrl;
+      }
+
+      // Save in Firestore (merge: true avoids failing if doc is missing)
       await _firestore
           .collection('users')
-          .doc(_originalDriver.uid)
-          .update(updatedDriver.toMap());
+          .doc(uid)
+          .set(dataToSave, SetOptions(merge: true));
 
-      // Show success message
+      // Also update FirebaseAuth photoURL if available
+      if (imageUrl != null && imageUrl.isNotEmpty) {
+        try {
+          await _auth.currentUser?.updatePhotoURL(imageUrl);
+        } catch (_) {}
+      }
+
+      photoUrl.value = imageUrl;
+      selectedImage.value = null;
+      _originalDriver = updatedDriver;
+      hasChanges.value = false;
+
       Get.snackbar(
         "success".tr,
         "profile_updated_success".tr,
@@ -203,9 +253,7 @@ class EditDriverProfileViewModel extends GetxController {
         colorText: Colors.white,
       );
 
-      // Navigate back with updated data
       Get.back(result: updatedDriver);
-
     } catch (e) {
       Get.snackbar(
         "error".tr,
@@ -220,16 +268,16 @@ class EditDriverProfileViewModel extends GetxController {
     }
   }
 
-  Future<String?> _uploadImage(File image) async {
+  Future<String?> _uploadImage(File image, String uid) async {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final ref = _storage.ref().child('driver_profiles/${_originalDriver.uid}/$timestamp.jpg');
+      final ref = _storage.ref().child('driver_profiles/$uid/$timestamp.jpg');
 
       final task = await ref.putFile(
         image,
         SettableMetadata(
           contentType: 'image/jpeg',
-          customMetadata: {'uploaded_by': _originalDriver.uid},
+          customMetadata: {'uploaded_by': uid},
         ),
       );
 
