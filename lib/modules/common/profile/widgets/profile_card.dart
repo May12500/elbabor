@@ -13,7 +13,8 @@ class ProfileCard extends StatelessWidget {
     final name = user['name'] ?? 'Unknown';
     final email = user['email'] ?? '';
     final role = user['role'] ?? 'user';
-    final photoUrl = user['photoUrl'];
+    final photoUrl = user['photoUrl']?.toString();
+    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
     final phone = user['phone'] ?? '';
     final joinDate = user['createdAt'] != null
         ? DateTime.fromMillisecondsSinceEpoch(user['createdAt'].millisecondsSinceEpoch)
@@ -39,20 +40,30 @@ class ProfileCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Profile Avatar
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.3), width: 3),
-            ),
-            child: ClipOval(
-              child: photoUrl != null
-                  ? Image.network(photoUrl, fit: BoxFit.cover)
-                  : Container(
-                color: Colors.white.withOpacity(0.2),
-                child: Icon(Icons.person, color: Colors.white, size: 40),
+          // Profile Avatar (cliquable pour agrandir)
+          GestureDetector(
+            onTap: hasPhoto ? () => _showFullScreenImage(context, photoUrl) : null,
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withOpacity(0.3), width: 3),
+              ),
+              child: ClipOval(
+                child: hasPhoto
+                    ? Image.network(
+                        photoUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: Colors.white.withOpacity(0.2),
+                          child: const Icon(Icons.person, color: Colors.white, size: 40),
+                        ),
+                      )
+                    : Container(
+                        color: Colors.white.withOpacity(0.2),
+                        child: const Icon(Icons.person, color: Colors.white, size: 40),
+                      ),
               ),
             ),
           ),
@@ -130,6 +141,45 @@ class ProfileCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showFullScreenImage(BuildContext context, String imageUrl) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.92),
+      builder: (context) => GestureDetector(
+        onTap: () => Navigator.of(context).pop(),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Stack(
+            children: [
+              Center(
+                child: InteractiveViewer(
+                  minScale: 1.0,
+                  maxScale: 4.0,
+                  child: Image.network(
+                    imageUrl,
+                    fit: BoxFit.contain,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return const CircularProgressIndicator(color: Colors.white);
+                    },
+                  ),
+                ),
+              ),
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 12,
+                right: 16,
+                child: IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white, size: 30),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
