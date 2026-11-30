@@ -197,11 +197,7 @@ class DriverHomeTab extends StatelessWidget {
                         color: Colors.white,
                       ),
                     ),
-                    onPressed: () {
-                      if (Get.isRegistered<DriverDashboardViewModel>()) {
-                        Get.find<DriverDashboardViewModel>().changeTab(2);
-                      }
-                    },
+                    onPressed: () => _showNotificationsSheet(unreadCount),
                     tooltip: 'notifications'.tr,
                   ),
                 );
@@ -238,6 +234,105 @@ class DriverHomeTab extends StatelessWidget {
             );
           }),
         ],
+      ),
+    );
+  }
+
+  void _showNotificationsSheet(int unreadCount) {
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'notifications'.tr,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Get.back(),
+                ),
+              ],
+            ),
+            const Divider(),
+            const SizedBox(height: 8),
+            if (unreadCount > 0)
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: AppColors.primary.withOpacity(0.1),
+                  child: Icon(Icons.message_rounded, color: AppColors.primary),
+                ),
+                title: Text(
+                  '$unreadCount nouveau(x) message(s)',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Appuyez pour ouvrir vos conversations'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () {
+                  Get.back();
+                  if (Get.isRegistered<DriverDashboardViewModel>()) {
+                    Get.find<DriverDashboardViewModel>().changeTab(2);
+                  }
+                },
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.notifications_none_rounded,
+                      size: 48,
+                      color: Colors.grey.shade400,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Aucune nouvelle notification',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.grey,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: const Text('Voir les messages'),
+                onPressed: () {
+                  Get.back();
+                  if (Get.isRegistered<DriverDashboardViewModel>()) {
+                    Get.find<DriverDashboardViewModel>().changeTab(2);
+                  }
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }
@@ -333,445 +428,3 @@ class DriverHomeTab extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: color, size: 18),
-              ),
-            ],
-          ),
-          const Spacer(),
-          Text(
-            value,
-            style: AppTextStyles.heading.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.textSecondary,
-              fontSize: 11,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCreateTripButton() {
-    return CustomButton(
-      text: 'create_new_trip'.tr,
-      onPressed: () {
-        Get.toNamed(Routes.DRIVER_CREATE_TRIP);
-      },
-      backgroundColor: AppColors.primary,
-      textColor: Colors.white,
-      borderRadius: 16,
-      hasShadow: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.add_rounded, size: 20, color: Colors.white),
-          const SizedBox(width: 8),
-          Text(
-            'create_new_trip'.tr,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnhancedActiveTripsSection() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.directions_car_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                "active_trips".tr,
-                style: AppTextStyles.subheading.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: () => vm.openAllActiveTrips(),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                ),
-                child: Text(
-                  "view_all".tr,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Obx(() {
-            if (vm.isLoading.value) {
-              return SizedBox(
-                height: 80,
-                child: Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                ),
-              );
-            }
-            final trips = vm.activeTrips.take(3).toList();
-            if (trips.isEmpty) {
-              return _buildEnhancedEmptyState(
-                icon: Icons.directions_car_outlined,
-                message: "no_active_trips".tr,
-                subtitle: "create_first_trip_desc".tr,
-              );
-            }
-            return Column(
-              children: trips.map((trip) => _buildEnhancedTripCard(trip)).toList(),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnhancedUpcomingTripsSection() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.calendar_today_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                "upcoming_trips".tr,
-                style: AppTextStyles.subheading.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: () => vm.openAllUpcomingTrips(),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                ),
-                child: Text(
-                  "view_all".tr,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Obx(() {
-            final trips = vm.upcomingTrips.take(2).toList();
-            if (trips.isEmpty) {
-              return _buildEnhancedEmptyState(
-                icon: Icons.calendar_today_outlined,
-                message: "no_upcoming_trips".tr,
-                subtitle: "schedule_trip_desc".tr,
-              );
-            }
-            return Column(
-              children: trips.map((trip) => _buildEnhancedTripCard(trip)).toList(),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnhancedTripCard(TripModel trip) {
-    final iconData = _getVehicleIcon(trip.vehicleType);
-    final iconColor = _getVehicleColor(trip.vehicleType);
-    final dateFormat = DateFormat('MMM dd, yyyy');
-    final timeFormat = DateFormat('HH:mm');
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.border.withOpacity(0.3),
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => _handleTripTap(trip),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: iconColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(iconData, color: iconColor, size: 24),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "${trip.fromCity} → ${trip.destinationCity}",
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "${trip.vehicleType} • ${trip.seatsAvailable} ${'seats_available'.tr}",
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "${dateFormat.format(trip.dateTime)} • ${timeFormat.format(trip.dateTime)}",
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      _buildEnhancedStatusChip(trip.status),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    CurrencyService.instance.formatPrice(trip.pricePerPassenger),
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEnhancedStatusChip(String status) {
-    Color backgroundColor;
-    Color textColor;
-    String statusText;
-
-    switch (status) {
-      case 'draft':
-        backgroundColor = AppColors.textSecondary.withOpacity(0.1);
-        textColor = AppColors.textSecondary;
-        statusText = 'draft'.tr;
-        break;
-      case 'active':
-        backgroundColor = AppColors.success.withOpacity(0.1);
-        textColor = AppColors.success;
-        statusText = 'active'.tr;
-        break;
-      case 'scheduled':
-        backgroundColor = AppColors.info.withOpacity(0.1);
-        textColor = AppColors.info;
-        statusText = 'scheduled'.tr;
-        break;
-      case 'completed':
-        backgroundColor = AppColors.primary.withOpacity(0.1);
-        textColor = AppColors.primary;
-        statusText = 'completed'.tr;
-        break;
-      default:
-        backgroundColor = AppColors.textSecondary.withOpacity(0.1);
-        textColor = AppColors.textSecondary;
-        statusText = status;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        statusText,
-        style: AppTextStyles.caption.copyWith(
-          color: textColor,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEnhancedEmptyState({
-    required IconData icon,
-    required String message,
-    required String subtitle,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.border.withOpacity(0.3),
-        ),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 30,
-              color: AppColors.primary.withOpacity(0.5),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            subtitle,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _handleTripTap(TripModel trip) {
-    if (trip.status == 'draft') {
-      Get.toNamed(Routes.TRIP_PREVIEW, arguments: trip);
-    } else if (trip.status == 'active' || trip.status == 'scheduled') {
-      Get.toNamed(Routes.TRIP_DETAIL, arguments: trip);
-    }
-  }
-
-  IconData _getVehicleIcon(String vehicleType) {
-    switch (vehicleType.toLowerCase()) {
-      case 'ferry':
-        return Icons.directions_boat_rounded;
-      case 'bus':
-        return Icons.directions_bus_rounded;
-      case 'train':
-        return Icons.train_rounded;
-      case 'airplane':
-        return Icons.flight_takeoff_rounded;
-      default:
-        return Icons.directions_car_rounded;
-    }
-  }
-
-  Color _getVehicleColor(String vehicleType) {
-    switch (vehicleType.toLowerCase()) {
-      case 'ferry':
-        return Colors.blueAccent;
-      case 'bus':
-        return Colors.orangeAccent;
-      case 'train':
-        return Colors.green;
-      case 'airplane':
-        return Colors.purple;
-      default:
-        return AppColors.primary;
-    }
-  }
-}
