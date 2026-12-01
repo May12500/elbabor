@@ -56,3 +56,4 @@ flutter:
     - lib/app/translations/en_US.json
     - lib/app/translations/fr_FR.json
     - lib/app/translations/ar_AR.json
+    - lib/app/translations/es_ES.json
