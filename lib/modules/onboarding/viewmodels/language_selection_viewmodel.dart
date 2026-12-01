@@ -24,6 +24,8 @@ class LanguageSelectionViewModel extends GetxController {
       if (deviceLocale != null) {
         if (deviceLocale.languageCode == 'fr') {
           selectedLanguage.value = 'fr_FR';
+        } else if (deviceLocale.languageCode == 'es') {
+          selectedLanguage.value = 'es_ES';
         } else {
           selectedLanguage.value = 'en_US';
         }
@@ -36,7 +38,6 @@ class LanguageSelectionViewModel extends GetxController {
   void selectLanguage(String languageCode) {
     selectedLanguage.value = languageCode;
     LanguageService().changeLocale(languageCode);
-
   }
 
   Future<void> onContinue() async {
@@ -60,10 +61,8 @@ class LanguageSelectionViewModel extends GetxController {
         // Get.offAllNamed(Routes.ONBOARDING);
         Get.offAllNamed(Routes.AUTH);
       } else {
-
         Get.offAllNamed(Routes.AUTH);
       }
-
     } catch (e) {
       Get.snackbar(
         "error".tr,
@@ -80,6 +79,8 @@ class LanguageSelectionViewModel extends GetxController {
         return 'English';
       case 'fr_FR':
         return 'Français';
+      case 'es_ES':
+        return 'Español';
       default:
         return 'English';
     }
