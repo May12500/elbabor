@@ -118,6 +118,18 @@ class LanguageSelectionView extends GetView<LanguageSelectionViewModel> {
 
         const SizedBox(height: 16),
 
+        // Spanish Option
+        Obx(() => _buildLanguageCard(
+          languageCode: 'es_ES',
+          languageName: 'Spanish',
+          nativeName: 'Español',
+          flag: '🇪🇸',
+          isSelected: controller.selectedLanguage.value == 'es_ES',
+          onTap: () => controller.selectLanguage('es_ES'),
+        )),
+
+        const SizedBox(height: 16),
+
         // Arabic Option
         Obx(() => _buildLanguageCard(
           languageCode: 'ar_AR',
@@ -125,11 +137,9 @@ class LanguageSelectionView extends GetView<LanguageSelectionViewModel> {
           nativeName: 'العربية',
           flag: '🇸🇦',
           isSelected: controller.selectedLanguage.value == 'ar_AR',
-          onTap: () {
-            controller.selectLanguage('ar_AR');
-
-          },
+          onTap: () => controller.selectLanguage('ar_AR'),
         )),
+
         // Language Preview
         // _buildLanguagePreview(),
       ],
@@ -241,7 +251,9 @@ class LanguageSelectionView extends GetView<LanguageSelectionViewModel> {
       final selectedLang = controller.selectedLanguage.value;
       final previewText = selectedLang == 'fr_FR'
           ? 'Bienvenue dans notre application de covoiturage'
-          : 'Welcome to our ride-sharing application';
+          : selectedLang == 'es_ES'
+              ? 'Bienvenido a nuestra aplicación de coche compartido'
+              : 'Welcome to our ride-sharing application';
 
       return AnimatedContainer(
         duration: const Duration(milliseconds: 500),
@@ -267,59 +279,3 @@ class LanguageSelectionView extends GetView<LanguageSelectionViewModel> {
                   'language_preview'.tr,
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              previewText,
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.textSecondary,
-                fontStyle: FontStyle.italic,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    });
-  }
-
-  Widget _buildContinueButton() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 48),
-      child: Obx(() => CustomButton(
-        text: 'continue'.tr,
-        onPressed: controller.selectedLanguage.value.isNotEmpty
-            ? controller.onContinue
-            : null,
-        backgroundColor: AppColors.primary,
-        textColor: Colors.white,
-        height: 56,
-        borderRadius: 16,
-        hasShadow: true,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'continue'.tr,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.arrow_forward_rounded,
-              size: 20,
-              color: Colors.white,
-            ),
-          ],
-        ),
-      )),
-    );
-  }
-}
