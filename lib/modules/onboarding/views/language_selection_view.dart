@@ -139,9 +139,6 @@ class LanguageSelectionView extends GetView<LanguageSelectionViewModel> {
           isSelected: controller.selectedLanguage.value == 'ar_AR',
           onTap: () => controller.selectLanguage('ar_AR'),
         )),
-
-        // Language Preview
-        // _buildLanguagePreview(),
       ],
     );
   }
@@ -234,10 +231,10 @@ class LanguageSelectionView extends GetView<LanguageSelectionViewModel> {
               ),
               child: isSelected
                   ? const Icon(
-                Icons.check_rounded,
-                size: 12,
-                color: Colors.white,
-              )
+                      Icons.check_rounded,
+                      size: 12,
+                      color: Colors.white,
+                    )
                   : null,
             ),
           ],
@@ -246,36 +243,39 @@ class LanguageSelectionView extends GetView<LanguageSelectionViewModel> {
     );
   }
 
-  Widget _buildLanguagePreview() {
-    return Obx(() {
-      final selectedLang = controller.selectedLanguage.value;
-      final previewText = selectedLang == 'fr_FR'
-          ? 'Bienvenue dans notre application de covoiturage'
-          : selectedLang == 'es_ES'
-              ? 'Bienvenido a nuestra aplicación de coche compartido'
-              : 'Welcome to our ride-sharing application';
-
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 500),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.primary.withOpacity(0.05),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AppColors.primary.withOpacity(0.1),
-          ),
-        ),
-        child: Column(
+  Widget _buildContinueButton() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 48),
+      child: Obx(() => CustomButton(
+        text: 'continue'.tr,
+        onPressed: controller.selectedLanguage.value.isNotEmpty
+            ? controller.onContinue
+            : null,
+        backgroundColor: AppColors.primary,
+        textColor: Colors.white,
+        height: 56,
+        borderRadius: 16,
+        hasShadow: true,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.translate_rounded,
-                  size: 16,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'language_preview'.tr,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.primary,
+            Text(
+              'continue'.tr,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.arrow_forward_rounded,
+              size: 20,
+              color: Colors.white,
+            ),
+          ],
+        ),
+      )),
+    );
+  }
+}
