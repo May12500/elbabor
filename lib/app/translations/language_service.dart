@@ -14,10 +14,12 @@ class LanguageService extends Translations {
     final enData = await rootBundle.loadString('lib/app/translations/en_US.json');
     final frData = await rootBundle.loadString('lib/app/translations/fr_FR.json');
     final arData = await rootBundle.loadString('lib/app/translations/ar_AR.json');
+    final esData = await rootBundle.loadString('lib/app/translations/es_ES.json');
 
     _translations['en_US'] = Map<String, String>.from(jsonDecode(enData));
     _translations['fr_FR'] = Map<String, String>.from(jsonDecode(frData));
     _translations['ar_AR'] = Map<String, String>.from(jsonDecode(arData));
+    _translations['es_ES'] = Map<String, String>.from(jsonDecode(esData));
   }
 
   @override
