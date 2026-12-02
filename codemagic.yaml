@@ -42,7 +42,6 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
 
-  workflows:
   android-workflow:
     name: Elbabor Android Release
     instance_type: mac_mini_m2
