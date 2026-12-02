@@ -51,9 +51,14 @@ workflows:
         - elbabor_keystore
       flutter: stable
     scripts:
-      - name: Set up local.properties
-        script: |
-          echo "flutter.sdk=$HOME/programs/flutter" > "$CM_BUILD_DIR/android/local.properties"
+     - name: Set up key.properties
+  script: |
+    cat > "$CM_BUILD_DIR/android/key.properties" <<EOF
+    storePassword=$CM_KEYSTORE_PASSWORD
+    keyPassword=$CM_KEYSTORE_PASSWORD
+    keyAlias=$CM_KEY_ALIAS
+    storeFile=$CM_KEYSTORE_PATH
+    EOF
       - name: Set up key.properties
         script: |
           cat <<EOF > "$CM_BUILD_DIR/android/key.properties"
