@@ -32,8 +32,8 @@ android {
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
+    jvmTarget = JavaVersion.VERSION_17.toString()
+}
 
     defaultConfig {
         applicationId = "com.baborensemble.app"
