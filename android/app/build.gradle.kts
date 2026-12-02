@@ -1,5 +1,6 @@
 import java.util.Properties
 import java.io.FileInputStream
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -25,16 +26,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    java {
-        toolchain {
-            languageVersion.set(JavaLanguageVersion.of(17))
-        }
-    }
-
-    kotlinOptions {
-    jvmTarget = JavaVersion.VERSION_17.toString()
-}
-
     defaultConfig {
         applicationId = "com.baborensemble.app"
         minSdk = flutter.minSdkVersion
@@ -43,13 +34,13 @@ android {
         versionName = flutter.versionName
     }
 
-    // 🔹 Add signing config before buildTypes
+    // Add signing config before buildTypes
     signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String?
-            keyPassword = keystoreProperties["keyPassword"] as String?
-            storeFile = file(keystoreProperties["storeFile"] as String?)
-            storePassword = keystoreProperties["storePassword"] as String?
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
         }
     }
 
@@ -65,6 +56,18 @@ android {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
